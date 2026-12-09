@@ -1737,9 +1737,18 @@ img, video, iframe { max-width: 100%; }
     <button class="trivia-tab" role="tab" id="tt-tinyoffice" aria-controls="tp-tinyoffice" aria-selected="false" tabindex="-1">Tiny Little Office</button>
     <button class="trivia-tab" role="tab" id="tt-smallsf" aria-controls="tp-smallsf" aria-selected="false" tabindex="-1">Small SF</button>
     <button class="trivia-tab" role="tab" id="tt-windowswap" aria-controls="tp-windowswap" aria-selected="false" tabindex="-1">WindowSwap</button>
+    <button class="trivia-tab" role="tab" id="tt-watch" aria-controls="tp-watch" aria-selected="false" tabindex="-1">Watch</button>
   </div>
 
   <!-- To add a tab: copy a button above and a panel below, give both a new matching id. -->
+
+  <div class="trivia-panel" role="tabpanel" id="tp-watch" aria-labelledby="tt-watch" hidden>
+    <h3 style="font-size:18px;margin:0 0 6px">Netflix posts dozens of its educational programmes on YouTube for free</h3>
+    <p class="trivia-desc" style="margin:0 0 12px">With schools closed during the Covid-19 pandemic, Netflix put some of its educational programmes on YouTube, including all eight episodes of David Attenborough's <em>Our Planet</em>. <a href="https://www.youtube.com/playlist?list=PLvahqwMqN4M0GRkZY8WkLZMb6Z-W7qbLA" target="_blank" rel="noopener">Open the full playlist on YouTube</a>.</p>
+    <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000">
+      <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=PLvahqwMqN4M0GRkZY8WkLZMb6Z-W7qbLA" title="Netflix educational programmes on YouTube" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </div>
 
   <div class="trivia-panel" role="tabpanel" id="tp-wikipop" aria-labelledby="tt-wikipop">
     <p class="trivia-intro">The most-read Wikipedia article each day.</p>
