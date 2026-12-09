@@ -1744,10 +1744,93 @@ img, video, iframe { max-width: 100%; }
 
   <div class="trivia-panel" role="tabpanel" id="tp-watch" aria-labelledby="tt-watch" hidden>
     <h3 style="font-size:18px;margin:0 0 6px">Netflix posts dozens of its educational programmes on YouTube for free</h3>
-    <p class="trivia-desc" style="margin:0 0 12px">With schools closed during the Covid-19 pandemic, Netflix put some of its educational programmes on YouTube, including all eight episodes of David Attenborough's <em>Our Planet</em>. <a href="https://www.youtube.com/playlist?list=PLvahqwMqN4M0GRkZY8WkLZMb6Z-W7qbLA" target="_blank" rel="noopener">Open the full playlist on YouTube</a>.</p>
-    <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000">
-      <iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=PLvahqwMqN4M0GRkZY8WkLZMb6Z-W7qbLA" title="Netflix educational programmes on YouTube" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    <p class="trivia-desc" style="margin:0 0 14px">With schools closed during the Covid-19 pandemic, Netflix put some of its educational programmes on YouTube, including all eight episodes of David Attenborough's <em>Our Planet</em>. <a href="https://www.youtube.com/playlist?list=PLvahqwMqN4M0GRkZY8WkLZMb6Z-W7qbLA" target="_blank" rel="noopener">Open the full playlist on YouTube</a>.</p>
+    <div style="position:relative;width:100%;aspect-ratio:16/9;background:#000;margin-bottom:16px">
+      <iframe id="watch-player" src="https://www.youtube-nocookie.com/embed/kRrYo9pG_PY" title="Netflix educational programmes on YouTube" style="position:absolute;inset:0;width:100%;height:100%;border:0" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
     </div>
+    <div class="watch-bar" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <span id="watch-count" class="trivia-status"></span>
+      <div role="group" aria-label="View" style="display:flex;gap:6px">
+        <button type="button" class="watch-view" data-view="grid" aria-pressed="true">Grid</button>
+        <button type="button" class="watch-view" data-view="list" aria-pressed="false">List</button>
+      </div>
+    </div>
+    <div id="watch-items"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:16px">
+      <button type="button" id="watch-prev" class="watch-page">Previous 10</button>
+      <button type="button" id="watch-next" class="watch-page">Next 10</button>
+    </div>
+    <style>
+      .watch-view, .watch-page { font: inherit; font-size: 13px; padding: 6px 12px; border: 1px solid var(--border, #ddd); border-radius: 6px; background: none; color: inherit; cursor: pointer; }
+      .watch-view[aria-pressed="true"] { background: var(--accent, #818cf8); color: #fff; border-color: transparent; }
+      .watch-page:disabled { opacity: .4; cursor: default; }
+      #watch-items.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px; }
+      #watch-items.list { display: grid; gap: 10px; }
+      .watch-item { display: block; text-decoration: none; color: inherit; border-radius: 8px; }
+      .watch-item img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 8px; background: #000; }
+      .watch-item b { display: block; font-size: 13px; font-weight: 600; margin-top: 6px; line-height: 1.35; }
+      .watch-item i { font-style: normal; font-size: 12px; color: var(--muted, #666); }
+      #watch-items.list .watch-item { display: grid; grid-template-columns: 160px 1fr; gap: 12px; align-items: center; }
+      #watch-items.list .watch-item img { width: 160px; }
+      #watch-items.list .watch-item b { margin-top: 0; }
+      .watch-item.on b { color: var(--accent, #818cf8); }
+      @media (max-width: 600px) { #watch-items.list .watch-item { grid-template-columns: 120px 1fr; } #watch-items.list .watch-item img { width: 120px; } }
+    </style>
+    <script>
+    (function () {
+      var VIDEOS = [{"id": "kRrYo9pG_PY", "t": "WE THE PEOPLE Conversation with President Barack Obama and Michelle Obama | Netflix", "d": "28:18"}, {"id": "AynwysiihuQ", "t": "We The People | Full Episode | Taxes feat. Cordae | Netflix", "d": "4:45"}, {"id": "Xq4x84xUdpg", "t": "We The People | Full Episode | The Bill of Rights feat. Adam Lambert | Netflix", "d": "5:09"}, {"id": "C3IRW4zH18A", "t": "We The People | Full Episode | Active Citizenship (H.E.R.) | Netflix", "d": "4:38"}, {"id": "pi8ep8ZyGIE", "t": "Amend: The Fight for America | Episode 2 | Netflix", "d": "56:10"}, {"id": "x8LysT1ukjY", "t": "Amend: The Fight for America | Episode 4 | Netflix", "d": "1:01:33"}, {"id": "-E4TUQ4THIE", "t": "Amend: The Fight for America | Episode 1 | Netflix", "d": "55:19"}, {"id": "GfO-3Oir-qM", "t": "Our Planet | One Planet | FULL EPISODE | Netflix", "d": "49:28"}, {"id": "cTQ3Ko9ZKg8", "t": "Our Planet | Frozen Worlds | FULL EPISODE | Netflix", "d": "53:32"}, {"id": "um2Q9aUecy0", "t": "Our Planet | Jungles | FULL EPISODE | Netflix", "d": "50:58"}, {"id": "r9PeYPHdpNo", "t": "Our Planet | Coastal Seas | FULL EPISODE | Netflix", "d": "49:48"}, {"id": "XmtXC_n6X6Q", "t": "Our Planet | From Deserts to Grasslands | FULL EPISODE | Netflix", "d": "50:55"}, {"id": "9FqwhW0B3tY", "t": "Our Planet | High Seas | FULL EPISODE | Netflix", "d": "48:32"}, {"id": "R2DU85qLfJQ", "t": "Our Planet | Fresh Water | FULL EPISODE | Netflix", "d": "48:44"}, {"id": "JkaxUblCGz0", "t": "Our Planet | Forests | FULL EPISODE | Netflix", "d": "48:18"}, {"id": "aGGBGcjdjXA", "t": "Chasing Coral | FULL FEATURE | Netflix", "d": "1:28:59"}, {"id": "krfcq5pF8u8", "t": "13TH | FULL FEATURE | Netflix", "d": "1:40:03"}, {"id": "YCSo2hZRcXk", "t": "Knock Down The House | FULL FEATURE | Netflix", "d": "1:26:40"}, {"id": "Lrm2pD0qofM", "t": "Period. End of Sentence. | FULL FEATURE | Netflix", "d": "25:31"}, {"id": "fQM6t1oSQkE", "t": "The White Helmets | FULL FEATURE | Netflix", "d": "40:02"}, {"id": "HRvGlB1-Ku8", "t": "Zion | FULL FEATURE | Netflix", "d": "11:23"}, {"id": "Xb33zXpEgCc", "t": "Explained | Music | FULL EPISODE | Netflix", "d": "19:29"}, {"id": "C65iqOSCZOY", "t": "Explained | World's Water Crisis | FULL EPISODE | Netflix", "d": "18:43"}, {"id": "hP8dLUxBfsU", "t": "Explained | Why Women Are Paid Less | FULL EPISODE | Netflix", "d": "18:33"}, {"id": "ZCFkWDdmXG8", "t": "Explained | The Stock Market | FULL EPISODE | Netflix", "d": "17:34"}, {"id": "NZGLHdcw2RM", "t": "Explained | Cricket | FULL EPISODE | Netflix", "d": "16:44"}, {"id": "W-9vb_-qzaQ", "t": "Explained | ! | FULL EPISODE | Netflix", "d": "15:02"}, {"id": "Mqrhn8khGLM", "t": "Explained | Racial Wealth Gap | FULL EPISODE | Netflix", "d": "16:13"}, {"id": "q_k8fVNzbGU", "t": "Abstract: The Art of Design | Christoph Niemann: Illustration | FULL EPISODE | Netflix", "d": "46:49"}, {"id": "kaSvGVhtszo", "t": "Abstract: The Art of Design | Tinker Hatfield: Footwear Design | FULL EPISODE | Netflix", "d": "41:47"}, {"id": "jo4aAVjuh2o", "t": "Abstract: The Art of Design | Es Devlin: Stage Design | FULL EPISODE | Netflix", "d": "42:20"}, {"id": "rKeFCd1j5BE", "t": "Abstract: The Art of Design | Bjarke Ingels: Architecture | FULL EPISODE | Netflix", "d": "44:21"}, {"id": "vzJuhOn3Y58", "t": "Abstract: The Art of Design | Ralph Gilles: Automotive Design | FULL EPISODE | Netflix", "d": "47:52"}, {"id": "LCfBYE97rFk", "t": "Abstract: The Art of Design | Paula Scher: Graphic Design | FULL EPISODE | Netflix", "d": "40:57"}, {"id": "BDpqt-haLLM", "t": "Abstract: The Art of Design | Platon: Photography | FULL EPISODE | Netflix", "d": "43:26"}, {"id": "5f7fHHEr_NA", "t": "Abstract: The Art of Design | Ilse Crawford: Interior Design | FULL EPISODE | Netflix", "d": "41:54"}, {"id": "YOv5jDFtvsI", "t": "Babies | Love | FULL EPISODE | Netflix", "d": "47:50"}, {"id": "1T3RHuPB_cg", "t": "Babies | Crawling | FULL EPISODE | Netflix", "d": "52:12"}, {"id": "BFtbXwnBRg8", "t": "Babies | First Words | FULL EPISODE | Netflix", "d": "50:42"}, {"id": "KJCL9LR6rJI", "t": "Babies | Sleep | FULL EPISODE | Netflix", "d": "48:46"}, {"id": "p1otGt99Rec", "t": "Babies | First Steps | FULL EPISODE | Netflix", "d": "49:11"}, {"id": "yn36tY7rNUM", "t": "Whose Vote Counts, Explained | Full Episode | Narrated by Leonardo DiCaprio | Netflix", "d": "24:52"}];
+      var PER = 10, page = 0, view = "grid";
+      var player = document.getElementById("watch-player");
+      var list = document.getElementById("watch-items");
+      var count = document.getElementById("watch-count");
+      var prev = document.getElementById("watch-prev"), next = document.getElementById("watch-next");
+      var current = VIDEOS[0].id;
+      function pages() { return Math.ceil(VIDEOS.length / PER); }
+      function play(id) {
+        current = id;
+        player.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1";
+        Array.prototype.forEach.call(list.children, function (a) {
+          a.classList.toggle("on", a.getAttribute("data-id") === id);
+        });
+      }
+      function render() {
+        list.textContent = ""; list.className = view;
+        var from = page * PER, slice = VIDEOS.slice(from, from + PER);
+        slice.forEach(function (v) {
+          var a = document.createElement("a");
+          a.className = "watch-item" + (v.id === current ? " on" : "");
+          a.href = "https://www.youtube.com/watch?v=" + v.id;
+          a.setAttribute("data-id", v.id);
+          a.addEventListener("click", function (e) { e.preventDefault(); play(v.id); });
+          var img = document.createElement("img");
+          img.src = "https://i.ytimg.com/vi/" + v.id + "/mqdefault.jpg";
+          img.alt = ""; img.loading = "lazy";
+          var meta = document.createElement("div");
+          var b = document.createElement("b"); b.textContent = v.t;
+          var i = document.createElement("i"); i.textContent = v.d;
+          meta.appendChild(b); meta.appendChild(i);
+          a.appendChild(img); a.appendChild(meta);
+          list.appendChild(a);
+        });
+        count.textContent = "Showing " + (from + 1) + "–" + (from + slice.length) + " of " + VIDEOS.length;
+        prev.disabled = page === 0;
+        next.disabled = page >= pages() - 1;
+        prev.textContent = "Previous 10"; next.textContent = "Next 10";
+      }
+      Array.prototype.forEach.call(document.querySelectorAll(".watch-view"), function (b) {
+        b.addEventListener("click", function () {
+          view = b.getAttribute("data-view");
+          Array.prototype.forEach.call(document.querySelectorAll(".watch-view"), function (x) {
+            x.setAttribute("aria-pressed", x === b ? "true" : "false");
+          });
+          render();
+        });
+      });
+      prev.addEventListener("click", function () { if (page > 0) { page--; render(); } });
+      next.addEventListener("click", function () { if (page < pages() - 1) { page++; render(); } });
+      render();
+    })();
+    </script>
   </div>
 
   <div class="trivia-panel" role="tabpanel" id="tp-wikipop" aria-labelledby="tt-wikipop">
