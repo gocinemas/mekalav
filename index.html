@@ -1992,6 +1992,37 @@ img, video, iframe { max-width: 100%; }
 
 
 
+<section id="weather">
+  <div class="section-label">Weather</div>
+  <h2>Weather right now</h2>
+  <div class="wx-card" id="wx-card"><p class="trivia-status">Loading…</p></div>
+  <p class="trivia-status" style="margin-top:10px">London by default. Ask the chat below for any town.</p>
+  <style>
+    .wx-card { display:flex; align-items:center; gap:14px; padding:18px; margin-top:16px; border:1px solid var(--border, #e5e5e5); border-radius:12px; }
+    .wx-card b { display:block; font-size:18px; font-weight:600; }
+    .wx-card span.sub { font-size:13px; color:var(--muted, #666); }
+    .wxa { position:relative; display:inline-block; width:44px; height:36px; font-size:30px; line-height:36px; text-align:center; vertical-align:middle; overflow:hidden; flex:none; }
+    .wxa .m { display:inline-block; position:relative; z-index:1; }
+    .wxa .d { position:absolute; top:-2px; font-size:10px; line-height:1; opacity:.85; animation:wxFall 1.1s linear infinite; }
+    .wxa .d:nth-child(2) { left:11px; animation-delay:-.35s; }
+    .wxa .d:nth-child(3) { left:26px; animation-delay:-.7s; }
+    .wxa.sun .m { animation:wxSpin 12s linear infinite; }
+    .wxa.cloud .m, .wxa.fog .m { animation:wxDrift 3.6s ease-in-out infinite; }
+    .wxa.rain .m, .wxa.storm .m { animation:wxBob 1.8s ease-in-out infinite; }
+    .wxa.snow .m { animation:wxBob 3s ease-in-out infinite; }
+    .wxa.snow .d { animation-name:wxSnow; animation-duration:2.6s; }
+    .wxa.storm .m { animation:wxFlash 2.4s steps(1) infinite; }
+    @keyframes wxSpin { to { transform:rotate(360deg); } }
+    @keyframes wxDrift { 50% { transform:translateX(5px); } }
+    @keyframes wxBob { 50% { transform:translateY(-3px); } }
+    @keyframes wxFall { 0% { transform:translateY(0); opacity:0; } 20% { opacity:.85; } 100% { transform:translateY(28px); opacity:0; } }
+    @keyframes wxSnow { 0% { transform:translate(0,0); opacity:0; } 20% { opacity:1; } 100% { transform:translate(6px,30px); opacity:0; } }
+    @keyframes wxFlash { 0%, 80% { filter:none; } 85% { filter:brightness(1.6); } 90% { filter:none; } }
+    .chat-msg .wxa { width:30px; height:26px; font-size:20px; line-height:26px; }
+    @media (prefers-reduced-motion: reduce) { .wxa, .wxa * { animation:none !important; } .wxa .d { display:none; } }
+  </style>
+</section>
+
 <section id="ask">
   <div class="section-label">Ask</div>
   <h2>Got an AI question? Stuck on a problem?</h2>
@@ -2335,6 +2366,31 @@ function _topPassages(q, docs, k) {
   }).filter(o => o.sc > 0).sort((a, b) => b.sc - a.sc).slice(0, k).map(o => o.d);
 }
 // ── Live bits the chat can answer: time, date, weather ──
+let _lastWx = null;
+// Animated weather scene (same look as humanagency.co): moving icon plus falling drops or flakes.
+function wxScene(code) {
+  let kind, face, drop = null;
+  if (code === 0) { kind = "sun"; face = "☀️"; }
+  else if (code <= 3) { kind = "cloud"; face = "⛅"; }
+  else if (code <= 48) { kind = "fog"; face = "🌫️"; }
+  else if (code >= 95) { kind = "storm"; face = "⛈️"; drop = "💧"; }
+  else if (code >= 71 && code <= 77 || code >= 85 && code <= 86) { kind = "snow"; face = "🌨️"; drop = "❄️"; }
+  else { kind = "rain"; face = "🌧️"; drop = "💧"; }
+  const falling = drop ? [0, 1, 2].map(() => `<span class="d">${drop}</span>`).join("") : "";
+  return `<span class="wxa ${kind}" aria-hidden="true"><span class="m">${face}</span>${falling}</span>`;
+}
+function loadWeatherCard() {
+  const card = document.getElementById("wx-card");
+  if (!card) return;
+  fetch("https://api.open-meteo.com/v1/forecast?latitude=51.5072&longitude=-0.1276&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto")
+    .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(w => {
+      const c = w.current;
+      card.innerHTML = wxScene(c.weather_code) + `<div><b>${Math.round(c.temperature_2m)}°C, ${_WX[c.weather_code] || "mixed"}</b><span class="sub">London · wind ${Math.round(c.wind_speed_10m)} mph</span></div>`;
+    })
+    .catch(() => { card.innerHTML = `<span class="sub">Weather isn't available right now.</span>`; });
+}
+document.addEventListener("DOMContentLoaded", loadWeatherCard);
 const _WX = {0:"clear sky",1:"mostly clear",2:"partly cloudy",3:"overcast",45:"fog",48:"freezing fog",51:"light drizzle",53:"drizzle",55:"heavy drizzle",56:"freezing drizzle",57:"freezing drizzle",61:"light rain",63:"rain",65:"heavy rain",66:"freezing rain",67:"freezing rain",71:"light snow",73:"snow",75:"heavy snow",77:"snow grains",80:"light showers",81:"showers",82:"heavy showers",85:"snow showers",86:"heavy snow showers",95:"thunderstorms",96:"thunderstorms with hail",99:"thunderstorms with hail"};
 function _nowLines() {
   const d = new Date(), fmt = tz => d.toLocaleString("en-GB", { timeZone: tz, weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
@@ -2364,6 +2420,7 @@ async function _weather(q) {
     if (!loc) loc = await _here();
     if (!loc) loc = { lat: 51.5072, lon: -0.1276, name: "London (the visitor didn't share a location, so say it's for London and they can ask for any town)" };
     const w = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${loc.lat}&longitude=${loc.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=3&wind_speed_unit=mph`)).json();
+    _lastWx = { code: w.current.weather_code };
     const c = w.current, d = w.daily, days = ["Today", "Tomorrow", "The day after"];
     let t = `Live weather for ${loc.name} (Open-Meteo): now ${Math.round(c.temperature_2m)}°C, feels like ${Math.round(c.apparent_temperature)}°C, ${_WX[c.weather_code] || "mixed"}, wind ${Math.round(c.wind_speed_10m)} mph.`;
     d.time.forEach((_, i) => { t += ` ${days[i]}: ${_WX[d.weather_code[i]] || "mixed"}, ${Math.round(d.temperature_2m_min[i])} to ${Math.round(d.temperature_2m_max[i])}°C, ${d.precipitation_probability_max[i]}% chance of rain.`; });
@@ -2408,6 +2465,7 @@ async function chatSend(preset) {
   const msg = (preset || input.value).trim();
   if (!msg) return;
   input.value = "";
+  _lastWx = null;
   document.getElementById("chat-starters").style.display = "none";
 
   const msgs = document.getElementById("chat-messages");
@@ -2430,7 +2488,7 @@ async function chatSend(preset) {
     const reply = d.reply || await _offlineReply(msg);
     _chatHistory.push({ role: "assistant", content: reply });
     typing.className = "chat-msg ai";
-    typing.innerHTML = _linkify(reply);
+    typing.innerHTML = (_lastWx ? wxScene(_lastWx.code) + " " : "") + _linkify(reply);
   } catch(_) {
     typing.className = "chat-msg ai";
     typing.innerHTML = _linkify("Something went wrong, please try again or email me directly.");
