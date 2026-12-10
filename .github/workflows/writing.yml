@@ -1,0 +1,30 @@
+name: Build writing pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "writing/posts/**"
+      - "writing/build.py"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build writing pages
+        run: python3 writing/build.py
+      - name: Commit generated pages
+        run: |
+          git config user.name "github-actions"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add writing
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Build writing pages [skip ci]"
+          git push

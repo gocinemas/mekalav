@@ -118,6 +118,13 @@ def load_post(path):
     return post
 
 
+AI_TAG = "Written by AI"
+
+
+def is_ai_written(post):
+    return any(tag.lower() == AI_TAG.lower() for tag in post["tags"])
+
+
 def tag_links(tags):
     return "".join(
         f'<li><a href="/writing/?tag={urllib.parse.quote(tag)}">{esc(tag)}</a></li>' for tag in tags
@@ -233,6 +240,7 @@ def list_page(posts):
 def post_page(post):
     url = f"{SITE_URL}/writing/{post['slug']}/"
     title, description = post["title"], post["description"]
+    share_image = f"{SITE_URL}/writing/photos/{post['image']}" if post.get("image") else SHARE_IMAGE
     tags = tag_links(post["tags"])
     article_tags = "".join(
         '<meta property="article:tag" content="' + esc(tag) + '">\n' for tag in post["tags"]
@@ -241,19 +249,25 @@ def post_page(post):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(description)}">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="{SHARE_IMAGE}">
+<meta property="og:image" content="{share_image}">
 <meta property="article:published_time" content="{post["date"].isoformat()}">
 <meta property="article:author" content="{SITE_NAME}">
 {article_tags}<meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(description)}">
-<meta name="twitter:image" content="{SHARE_IMAGE}">
+<meta name="twitter:image" content="{share_image}">
 """
+    ai_note = ('  <p class="ai-note" style="font-size:12px;letter-spacing:.04em;text-transform:uppercase;'
+               'color:var(--muted,#666);margin:0 0 16px">Written by AI</p>\n') if is_ai_written(post) else ""
+    photo = ""
+    if post.get("image"):
+        photo = (f'  <figure class="post-photo"><img src="/writing/photos/{esc(post["image"])}" '
+                 f'alt="{esc(post.get("image_alt") or title)}"></figure>\n')
     main = f"""<main class="wrap post">
   <p class="eyebrow"><a href="/writing/">Writing</a></p>
   <h1>{esc(title)}</h1>
   <p class="meta"><time datetime="{post["date"].isoformat()}">{post.get("display_date") or fmt_date(post["date"])}</time> · {SITE_NAME}</p>
-  <div class="post-body">
+{ai_note}{photo}  <div class="post-body">
 {post["html"]}
   </div>
   <ul class="tags">{tags}</ul>
